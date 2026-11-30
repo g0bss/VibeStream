@@ -9,7 +9,7 @@ Este pacote acrescenta `app_demo.py` ao projeto do grupo. A aplicação é um me
 3. Confira o estado com `docker compose ps`. Aguarde especialmente o Cassandra ficar `healthy`. Os contêineres de seed Redis e Cassandra podem encerrar normalmente com código 0.
 4. Crie o ambiente: `py -m venv .venv`
 5. Instale as dependências: `.\.venv\Scripts\python.exe -m pip install -r requirements.txt`
-6. Em uma instalação nova do projeto, inicialize o grafo: `.\.venv\Scripts\python.exe neo4j_service.py`. O script `seed_neo4j.cypher` usa `MERGE` idempotente nas arestas `:OUVIU` (`SET o.vezes = ...`), resetando os contadores para a massa inicial caso seja reexecutado. Para conferir, acesse `http://localhost:7474` (usuário `neo4j`, senha `vibestream123`) e rode `MATCH (n) RETURN count(n);`.
+6. Em uma instalação nova do projeto, inicialize o grafo uma vez: `.\.venv\Scripts\python.exe neo4j_service.py`. O seed define os contadores apenas ao criar relações; reaplicá-lo não reinicia contadores existentes nem remove relações duplicadas criadas anteriormente. Para conferir, acesse `http://localhost:7474` (usuário `neo4j`, senha `vibestream123`) e rode `MATCH (n) RETURN count(n);`.
 7. Inicie o menu: `.\.venv\Scripts\python.exe app_demo.py`
 
 MongoDB executa os scripts em `mongo/init` somente quando o volume é criado pela primeira vez. Se foi iniciado com um volume anterior que não contém a carga, a atualização do arquivo não carrega os dados automaticamente. Consulte o grupo antes de qualquer reset; `docker compose down -v` apaga os volumes persistentes de Cassandra, MongoDB e Neo4j.
@@ -23,7 +23,7 @@ MongoDB executa os scripts em `mongo/init` somente quando o volume é criado pel
 5. Escolha 7 e confirme: a duração cadastrada no MongoDB é registrada no Cassandra; o Neo4j recebe a atualização; a sessão é encerrada no Redis.
 6. Escolha 8 para conferir o evento no histórico. A opção 9 consulta o grafo e busca os dados completos das recomendações no MongoDB.
 
-As durações das faixas estão padronizadas entre todos os bancos (401=213s, 872=198s, 122=245s, 553=201s, 610=227s, 611=189s, 612=176s e 613=204s).
+As durações foram alinhadas com o catálogo MongoDB: 610=230, 611=224, 612=185 e 613=192 segundos. Volumes MongoDB antigos não são atualizados automaticamente pela alteração do seed.
 
 ## Cuidados de operação e limites
 
@@ -48,3 +48,7 @@ Execute os testes locais sem bancos: `.\.venv\Scripts\python.exe -m unittest dis
 6. **7:00–7:30 — fechamento:** retome o objetivo e responda perguntas. Ajuste com cronômetro para ficar entre 5 e 10 minutos.
 
 Grave a tela e sua voz com os bancos já iniciados, mostre o terminal inteiro e teste o arquivo gravado antes da apresentação. Uma gravação real depende da execução no computador do grupo.
+
+## Histórico Cassandra anterior
+
+A versão atual usa `historico_usuario_v2` e não altera nem remove a tabela anterior. Dados antigos não são migrados automaticamente; preserve os volumes e planeje uma migração antes de utilizar dados não pertencentes ao seed. Em um ambiente já existente, aplique a nova estrutura e o seed com `docker compose run --rm cassandra-seed` após o Cassandra ficar saudável. O seed usa IDs determinísticos para que sua reaplicação não duplique os exemplos.

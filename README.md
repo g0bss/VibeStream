@@ -78,16 +78,8 @@ Funções para a integração (Membro 4):
 | | `recomendar_por_usuarios_similares(uid, limite=5)` | filtragem colaborativa (3 saltos) |
 | | `recomendar_por_genero(uid, limite=5)` | recomendação por afinidade de gênero |
 | | `registrar_reproducao(uid, mid)` | incrementa `r.vezes` na aresta `:OUVIU` |
-| `mongo_service.py` | `buscar_musica_por_id(mid)` | recupera metadados completos da faixa no catálogo |
-| | `buscar_por_genero_ou_artista(termo)` | pesquisa por gênero, artista ou título |
-| | `obter_album_completo(aid, albid)` | retorna artista, álbum e faixas em 1 leitura |
-| | `adicionar_musica_playlist(pid, mid)` / `remover_musica_playlist(pid, mid)` | edição atômica de playlists (`$push` / `$pull`) |
-| | `estatisticas_por_genero()` | agregação de total e duração média por gênero |
-| `app_demo.py` | `Aplicacao` / `main()` | menu interativo integrando os 4 bancos (`python app_demo.py`) |
 
 Demo ponta a ponta do Marco 1: `python demo_marco1.py`.
-Demo interativa completa do Marco 2 (4 bancos): `python app_demo.py` (ver `GUIA_MEMBRO4.md`).
-Testes automatizados da integração: `python -m unittest discover -s tests -v`.
 
 ### Contrato de dados (igual nos 4 bancos)
 

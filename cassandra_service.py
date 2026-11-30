@@ -1,12 +1,13 @@
 """VibeStream — Marco 1 — Histórico de reprodução no Cassandra (query-first).
 
-Tabela: vibestream.historico_usuario
-  PRIMARY KEY (usuario_id, data_reproducao)  CLUSTERING ORDER BY (data_reproducao DESC)
+Tabela: vibestream.historico_usuario_v2
+  PRIMARY KEY (usuario_id, data_reproducao, evento_id), ordenada por data DESC.
 
 Variáveis de ambiente: CASSANDRA_HOST (localhost), CASSANDRA_PORT (9042)
 """
 import os
 import time
+import uuid
 from datetime import datetime, timezone
 from pathlib import Path
 
@@ -51,12 +52,12 @@ class CassandraService:
         if self._insert is None:
             self.session.set_keyspace(KEYSPACE)
             self._insert = self.session.prepare(
-                "INSERT INTO historico_usuario (usuario_id, data_reproducao, musica_id, duracao_segundos) "
-                "VALUES (?, ?, ?, ?)"
+                "INSERT INTO historico_usuario_v2 (usuario_id, data_reproducao, evento_id, musica_id, duracao_segundos) "
+                "VALUES (?, ?, ?, ?, ?)"
             )
             self._select = self.session.prepare(
-                "SELECT usuario_id, data_reproducao, musica_id, duracao_segundos "
-                "FROM historico_usuario WHERE usuario_id = ? LIMIT ?"
+                "SELECT usuario_id, data_reproducao, evento_id, musica_id, duracao_segundos "
+                "FROM historico_usuario_v2 WHERE usuario_id = ? LIMIT ?"
             )
 
     # ---------------------------------------------------------------- seed
@@ -76,9 +77,10 @@ class CassandraService:
         """Append de um evento no histórico. Chamar quando a faixa é concluída/consumida."""
         self._preparar()
         data = data_reproducao or datetime.now(timezone.utc)
-        self.session.execute(self._insert, (int(usuario_id), data, int(musica_id), int(duracao_segundos)))
+        evento_id = uuid.uuid4()
+        self.session.execute(self._insert, (int(usuario_id), data, evento_id, int(musica_id), int(duracao_segundos)))
         return {"usuario_id": int(usuario_id), "data_reproducao": data,
-                "musica_id": int(musica_id), "duracao_segundos": int(duracao_segundos)}
+                "evento_id": evento_id, "musica_id": int(musica_id), "duracao_segundos": int(duracao_segundos)}
 
     # ------------------------------------------------------------- leitura
     def ultimas_musicas(self, usuario_id: int, limite: int = 50) -> list:
@@ -86,7 +88,7 @@ class CassandraService:
         self._preparar()
         linhas = self.session.execute(self._select, (int(usuario_id), int(limite)))
         return [
-            {"usuario_id": r.usuario_id, "data_reproducao": r.data_reproducao,
+            {"usuario_id": r.usuario_id, "data_reproducao": r.data_reproducao, "evento_id": r.evento_id,
              "musica_id": r.musica_id, "duracao_segundos": r.duracao_segundos}
             for r in linhas
         ]

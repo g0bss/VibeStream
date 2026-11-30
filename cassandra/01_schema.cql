@@ -17,10 +17,11 @@ USE vibestream;
 -- Query-first: "quais foram as últimas 50 músicas que o usuário X ouviu?"
 --   Partition Key  -> usuario_id        (localiza a partição / o nó do usuário)
 --   Clustering Col -> data_reproducao   (ordem física DESC dentro da partição)
-CREATE TABLE IF NOT EXISTS historico_usuario (
+CREATE TABLE IF NOT EXISTS historico_usuario_v2 (
     usuario_id        INT,
     data_reproducao   TIMESTAMP,
+    evento_id         UUID,
     musica_id         INT,
     duracao_segundos  INT,
-    PRIMARY KEY (usuario_id, data_reproducao)
-) WITH CLUSTERING ORDER BY (data_reproducao DESC);
+    PRIMARY KEY (usuario_id, data_reproducao, evento_id)
+) WITH CLUSTERING ORDER BY (data_reproducao DESC, evento_id ASC);

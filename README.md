@@ -36,7 +36,7 @@ pip install -r requirements.txt
 | Neo4j 5 | 7474 (browser), 7687 (bolt) | `neo4j` / `vibestream123` | `neo4j_service.py` → `aplicar_seed()` |
 
 Os containers `redis-seed` e `cassandra-seed` rodam uma vez e terminam com `exited (0)` — isso é esperado.
-Para zerar tudo: `docker compose down -v && docker compose up -d`.
+Para zerar tudo: `docker compose down -v && docker compose up -d` (apaga os volumes e todos os dados persistentes).
 
 ## Marco 1 — Redis + Cassandra
 
@@ -49,17 +49,17 @@ HGETALL sessao:usuario:9921
 TTL sessao:usuario:9921
 ```
 
-**Cassandra — `vibestream.historico_usuario`**
+**Cassandra — `vibestream.historico_usuario_v2`**
 
 ```sql
-SELECT * FROM vibestream.historico_usuario WHERE usuario_id = 9921 LIMIT 50;
+SELECT * FROM vibestream.historico_usuario_v2 WHERE usuario_id = 9921 LIMIT 50;
 ```
 
 Testar direto nos containers:
 
 ```bash
 docker exec -it vibestream-redis redis-cli HGETALL sessao:usuario:9921
-docker exec -it vibestream-cassandra cqlsh -e "SELECT * FROM vibestream.historico_usuario WHERE usuario_id = 9921 LIMIT 50;"
+docker exec -it vibestream-cassandra cqlsh -e "SELECT * FROM vibestream.historico_usuario_v2 WHERE usuario_id = 9921 LIMIT 50;"
 ```
 
 Funções para a integração (Membro 4):
@@ -101,9 +101,23 @@ Testes automatizados da integração: `python -m unittest discover -s tests -v`.
 | 872 | Static Waves | Neon Pulse | Indie Rock | 198 |
 | 122 | City Lights | Velvet Echo | Synthpop | 245 |
 | 553 | Paper Planes | Velvet Echo | Indie Rock | 201 |
-| 610 | Solar Flare | Velvet Echo | Indie Rock | 227 |
-| 611 | Electric Rain | Neon Pulse | Synthpop | 189 |
-| 612 | Quiet Horizon | Solar Drift | Lo-Fi | 176 |
-| 613 | Night Bus | Solar Drift | Lo-Fi | 204 |
+| 610 | Solar Flare | Velvet Echo | Indie Rock | 230 |
+| 611 | Electric Rain | Neon Pulse | Synthpop | 224 |
+| 612 | Quiet Horizon | Solar Drift | Lo-Fi | 185 |
+| 613 | Night Bus | Solar Drift | Lo-Fi | 192 |
 
 O histórico do Cassandra tem, para cada par (usuário, música), o mesmo número de linhas que o peso `vezes` da aresta `:OUVIU` no Neo4j (Ana: 401×5, 872×3, 122×2, 553×1). O seed é gerado por `tools/gerar_seed_cassandra.py`.
+
+## Aplicação integradora
+
+Após iniciar os bancos, instale as dependências com `pip install -r requirements.txt`, inicialize o grafo com `python neo4j_service.py` e execute `python app_demo.py`. O menu integra o catálogo, a sessão, o histórico e as recomendações; não reproduz áudio. Consulte `GUIA_MEMBRO4.md` para o passo a passo.
+
+`Relatorio_VibeStream_Integrado.pdf` é a versão consolidada e resumida do relatório; `VibeStream.pdf` preserva o material anterior para referência. `Apresentacao_VibeStream.pptx` contém os slides sem demonstração prática. A versão consolidada e o resultado dos testes com os bancos devem ser revisados pelo grupo antes da entrega.
+
+### Atualização do histórico Cassandra
+
+A versão atual usa `historico_usuario_v2`, com `evento_id` UUID na chave para diferenciar eventos do mesmo usuário no mesmo milissegundo. A tabela anterior `historico_usuario` não é apagada nem alterada; seus dados não aparecem automaticamente na nova. O seed pode ser aplicado novamente para recriar os dados de exemplo, mas não substitui uma migração de dados reais. Quem já possui histórico que precise ser preservado deve migrá-lo separadamente antes de abandonar a tabela anterior.
+
+A execução inicial dos scripts de MongoDB só ocorre ao criar um volume vazio. Uma alteração no seed não atualiza automaticamente os documentos de volumes existentes. Não execute `docker compose down -v` sem antes fazer backup: ele apaga os dados persistentes dos bancos.
+
+Gravações em Cassandra e Neo4j não formam uma transação única. Se ocorrer falha ou timeout, confira os bancos antes de tentar novamente; a demonstração não fornece recuperação durável automática nem garantias de pagamento de royalties.

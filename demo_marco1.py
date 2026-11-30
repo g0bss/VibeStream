@@ -14,7 +14,7 @@ from cassandra_service import CassandraService
 from redis_service import RedisService
 
 USUARIO = 9921
-DURACAO = {401: 213, 872: 198, 122: 245, 553: 201, 610: 227, 611: 189, 612: 176, 613: 204}
+DURACAO = {401: 213, 872: 198, 122: 245, 553: 201, 610: 230, 611: 224, 612: 185, 613: 192}
 
 
 def titulo(texto):
@@ -52,7 +52,7 @@ def main():
         # Próxima faixa entra no lugar no Redis
         print("Nova sessão:", rds.iniciar_reproducao(USUARIO, 872))
 
-        titulo("5) CASSANDRA — SELECT * FROM historico_usuario WHERE usuario_id = 9921 LIMIT 50")
+        titulo("5) CASSANDRA — SELECT * FROM historico_usuario_v2 WHERE usuario_id = 9921 LIMIT 50")
         print(f"{'data_reproducao':<22}{'musica_id':>10}{'duracao':>10}")
         for r in cass.ultimas_musicas(USUARIO, 50):
             print(f"{r['data_reproducao']:%Y-%m-%d %H:%M:%S}  {r['musica_id']:>10}{r['duracao_segundos']:>9}s")

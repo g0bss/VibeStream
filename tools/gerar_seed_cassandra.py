@@ -8,10 +8,11 @@ Uso:  python tools/gerar_seed_cassandra.py
 """
 from datetime import datetime, timedelta
 from pathlib import Path
+from uuid import uuid5, NAMESPACE_URL
 
 # Duração de cada faixa (segundos) — mesmo valor deve ser usado no MongoDB
 DURACAO = {401: 213, 872: 198, 122: 245, 553: 201,
-           610: 227, 611: 189, 612: 176, 613: 204}
+           610: 230, 611: 224, 612: 185, 613: 192}
 
 TITULO = {401: "Midnight Drive", 872: "Static Waves", 122: "City Lights",
           553: "Paper Planes", 610: "Solar Flare", 611: "Electric Rain",
@@ -73,9 +74,10 @@ def main():
         evs = eventos_do_usuario(uid)
         linhas.append(f"-- {uid} — {nome} ({len(evs)} reproduções)")
         for ts, mid in evs:
+            evento_id = uuid5(NAMESPACE_URL, f"vibestream:{uid}:{ts.isoformat()}:{mid}")
             linhas.append(
-                "INSERT INTO historico_usuario (usuario_id, data_reproducao, musica_id, duracao_segundos) "
-                f"VALUES ({uid}, '{ts:%Y-%m-%d %H:%M:%S}+0000', {mid}, {DURACAO[mid]});"
+                "INSERT INTO historico_usuario_v2 (usuario_id, data_reproducao, evento_id, musica_id, duracao_segundos) "
+                f"VALUES ({uid}, '{ts:%Y-%m-%d %H:%M:%S}+0000', {evento_id}, {mid}, {DURACAO[mid]});"
                 f"  -- {TITULO[mid]}"
             )
         linhas.append("")

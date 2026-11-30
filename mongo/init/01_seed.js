@@ -25,7 +25,7 @@ db.artistas.insertMany([
         faixas: [
           { musica_id: 401, titulo: "Midnight Drive", duracao_segundos: 213 },
           { musica_id: 872, titulo: "Static Waves", duracao_segundos: 198 },
-          { musica_id: 611, titulo: "Electric Rain", duracao_segundos: 224 }
+          { musica_id: 611, titulo: "Electric Rain", duracao_segundos: 189 }
         ]
       }
     ]
@@ -45,7 +45,7 @@ db.artistas.insertMany([
         faixas: [
           { musica_id: 122, titulo: "City Lights", duracao_segundos: 245 },
           { musica_id: 553, titulo: "Paper Planes", duracao_segundos: 201 },
-          { musica_id: 610, titulo: "Solar Flare", duracao_segundos: 230 }
+          { musica_id: 610, titulo: "Solar Flare", duracao_segundos: 227 }
         ]
       }
     ]
@@ -63,8 +63,8 @@ db.artistas.insertMany([
         ano: 2026,
         capa_url: "https://cdn.vibestream.io/covers/103.jpg",
         faixas: [
-          { musica_id: 612, titulo: "Quiet Horizon", duracao_segundos: 185 },
-          { musica_id: 613, titulo: "Night Bus", duracao_segundos: 192 }
+          { musica_id: 612, titulo: "Quiet Horizon", duracao_segundos: 176 },
+          { musica_id: 613, titulo: "Night Bus", duracao_segundos: 204 }
         ]
       }
     ]
@@ -119,7 +119,7 @@ db.musicas.insertMany([
     musica_id: 610,
     titulo: "Solar Flare",
     genero: "Indie Rock",
-    duracao_segundos: 230,
+    duracao_segundos: 227,
     artista: { artista_id: 11, nome: "Velvet Echo" },
     album: { album_id: 102, titulo: "Mirrors & Silhouettes", ano: 2026 },
     qualidades_disponiveis: ["128kbps", "320kbps", "FLAC", "Dolby Atmos"],
@@ -131,7 +131,7 @@ db.musicas.insertMany([
     musica_id: 611,
     titulo: "Electric Rain",
     genero: "Synthpop",
-    duracao_segundos: 224,
+    duracao_segundos: 189,
     artista: { artista_id: 10, nome: "Neon Pulse" },
     album: { album_id: 101, titulo: "Nocturnal Frequencies", ano: 2025 },
     qualidades_disponiveis: ["128kbps", "320kbps"],
@@ -141,7 +141,7 @@ db.musicas.insertMany([
     musica_id: 612,
     titulo: "Quiet Horizon",
     genero: "Lo-Fi",
-    duracao_segundos: 185,
+    duracao_segundos: 176,
     artista: { artista_id: 12, nome: "Solar Drift" },
     album: { album_id: 103, titulo: "Tokyo Rain 3AM", ano: 2026 },
     qualidades_disponiveis: ["128kbps", "320kbps", "FLAC"],
@@ -153,7 +153,7 @@ db.musicas.insertMany([
     musica_id: 613,
     titulo: "Night Bus",
     genero: "Lo-Fi",
-    duracao_segundos: 192,
+    duracao_segundos: 204,
     artista: { artista_id: 12, nome: "Solar Drift" },
     album: { album_id: 103, titulo: "Tokyo Rain 3AM", ano: 2026 },
     qualidades_disponiveis: ["128kbps", "320kbps"],

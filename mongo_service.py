@@ -10,6 +10,9 @@ class MongoService:
         self.client = MongoClient(uri)
         self.db = self.client[db_name]
 
+    def close(self):
+        self.client.close()
+
     def buscar_musica_por_id(self, musica_id: int) -> dict | None:
         """Recupera metadados completos da faixa (usado após recomendação do Neo4j)."""
         return self.db.musicas.find_one({"musica_id": musica_id}, {"_id": 0})

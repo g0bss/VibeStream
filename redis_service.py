@@ -81,13 +81,14 @@ class RedisService:
 
     def _atualizar_campo(self, usuario_id, campo, valor) -> bool:
         chave = _chave(usuario_id)
-        if not self.client.exists(chave):
-            return False  # sessão expirou: o player deve chamar iniciar_reproducao de novo
-        pipe = self.client.pipeline(transaction=True)
-        pipe.hset(chave, campo, valor)
-        pipe.expire(chave, TTL_SESSAO)
-        pipe.execute()
-        return True
+        # EXISTS, HSET e EXPIRE precisam ocorrer juntos, inclusive diante de expiração.
+        script = """
+        if redis.call('EXISTS', KEYS[1]) == 0 then return 0 end
+        redis.call('HSET', KEYS[1], ARGV[1], ARGV[2])
+        redis.call('EXPIRE', KEYS[1], ARGV[3])
+        return 1
+        """
+        return bool(self.client.eval(script, 1, chave, campo, valor, TTL_SESSAO))
 
     # ------------------------------------------------------------- leitura
     def obter_sessao(self, usuario_id: int):
